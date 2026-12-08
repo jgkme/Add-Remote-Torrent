@@ -9,6 +9,13 @@ Please give it a try and create some feedbacks or issues here.
 
 ## Version history
 
+### 0.4.66 (2026-12-08)
+
+- **Fix (clipboard):** Restrict clipboard auto-add (on copy and on popup open) to `magnet:` links, `.torrent` URLs, known torrent download endpoints, and custom link-catching patterns so copying regular web URLs (such as YouTube or Google search) no longer triggers false notifications or sounds. Also guard against duplicate script injection and rapid duplicate adds ([#73](https://github.com/jgkme/Add-Remote-Torrent/issues/73)).
+- **Fix (site access):** Request canonical `origin/*` host match patterns, fall back to `chrome.permissions.contains()` after a manual grant in browsers that do not render the `permissions.request` prompt (e.g. Yab), and show Extensions → Details → Site access instructions when no prompt appears ([#75](https://github.com/jgkme/Add-Remote-Torrent/issues/75)).
+- **Chore:** Update build and runtime dependencies (`tslib`, `@babel/*`, `tailwindcss`, `postcss`, `webpack`, `webpack-cli`, `terser`, `zip-a-folder`, `glob` 15, and pinned overrides).
+- **Build:** Chrome + Firefox release artifacts.
+
 ### 0.4.65 (2026-10-23)
 
 - **Feat (clipboard):** Optional **Auto-add when a magnet or torrent URL is copied**. Adds the link to the active server without opening the popup. Off by default. The link already on the clipboard when you enable it is not added ([#73](https://github.com/jgkme/Add-Remote-Torrent/issues/73)).
