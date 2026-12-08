@@ -262,6 +262,9 @@ Installable builds are published on [GitHub Releases](https://github.com/jgkme/A
 
 ## Changelog
 
+- **v0.4.66 (2026-12-08):**
+  - **Fix / Feat:** Restrict clipboard auto-add to magnet and torrent URLs with duplicate suppression (#73), harden site-access permission requests with manual Extensions guidance (#75), and update dependencies.
+  - **Build:** Chrome + Firefox release artifacts for `v0.4.66`.
 - **v0.4.65 (2026-10-23):**
   - **Fix / Feat:** Add an option to auto-add a magnet or torrent URL as soon as it is copied, without opening the popup (#73).
   - **Build:** Chrome + Firefox release artifacts for `v0.4.65`.
