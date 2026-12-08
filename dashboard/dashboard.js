@@ -168,10 +168,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function hostMatchPatternFromUrl(url) {
+        const origin = originPatternFromUrl(url);
+        return origin ? `${origin}*` : null;
+    }
+
     async function hasHostPermissionForUrl(url) {
         const origin = originPatternFromUrl(url);
-        if (!origin || !chrome.permissions?.contains) return false;
+        const matchPattern = hostMatchPatternFromUrl(url);
+        if (!origin || !matchPattern || !chrome.permissions?.contains) return false;
         try {
+            if (await chrome.permissions.contains({ origins: [matchPattern] })) {
+                return true;
+            }
             return await chrome.permissions.contains({ origins: [origin] });
         } catch {
             return false;
@@ -179,13 +188,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function requestHostPermissionForUrl(url) {
-        const origin = originPatternFromUrl(url);
-        if (!origin || !chrome.permissions?.request) return false;
+        const matchPattern = hostMatchPatternFromUrl(url);
+        if (!matchPattern) return false;
+        if (!chrome.permissions?.request) return hasHostPermissionForUrl(url);
         try {
-            return await chrome.permissions.request({ origins: [origin] });
+            const granted = await chrome.permissions.request({ origins: [matchPattern] });
+            if (granted) return true;
         } catch {
-            return false;
+            /* fall through to contains() check for browsers without a request prompt */
         }
+        return hasHostPermissionForUrl(url);
     }
 
     function buildServerStatusCard(server, hostGranted = null) {
@@ -369,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const granted = await requestHostPermissionForUrl(url);
                 if (!granted) {
                     window.alert(
-                        'Site access was not granted. Click Allow on the Chrome permission prompt, then try again.'
+                        'Site access was not granted. Click Allow on the browser permission prompt. If no prompt appeared, open your browser’s Extensions page, open Details for Add Remote Torrent, and enable Site access for this server (or On all sites).'
                     );
                 }
                 renderServerStatus(serversCache);

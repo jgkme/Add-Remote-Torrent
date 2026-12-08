@@ -2197,23 +2197,33 @@ function clipboardWatchStore() {
 let clipboardWatchChain = Promise.resolve();
 
 async function applyClipboardWatchSample(text) {
-  const { autoAddClipboardOnCopy = false } = await chrome.storage.local.get(
-    "autoAddClipboardOnCopy"
-  );
+  const { autoAddClipboardOnCopy = false, linkCatchingPatterns = [] } =
+    await chrome.storage.local.get([
+      "autoAddClipboardOnCopy",
+      "linkCatchingPatterns",
+    ]);
   if (autoAddClipboardOnCopy !== true) return;
   const store = clipboardWatchStore();
-  const { clipboardWatchSeen = "", clipboardWatchPrimed = false } = await store.get([
+  const {
+    clipboardWatchSeen = "",
+    clipboardWatchPrimed = false,
+    clipboardWatchRecentAdded = {},
+  } = await store.get([
     "clipboardWatchSeen",
     "clipboardWatchPrimed",
+    "clipboardWatchRecentAdded",
   ]);
   const decision = clipboardWatchDecision({
     primed: clipboardWatchPrimed === true,
     previous: clipboardWatchSeen,
     next: text,
+    customPatterns: linkCatchingPatterns,
+    recentAdded: clipboardWatchRecentAdded,
   });
   await store.set({
     clipboardWatchPrimed: decision.primed,
     clipboardWatchSeen: decision.seen,
+    clipboardWatchRecentAdded: decision.recentAdded,
   });
   if (!decision.add) return;
   debug.log("[ART Background] Auto-adding copied clipboard link.");
@@ -2233,6 +2243,7 @@ async function resetClipboardWatchBaseline() {
     await clipboardWatchStore().set({
       clipboardWatchPrimed: false,
       clipboardWatchSeen: "",
+      clipboardWatchRecentAdded: {},
     });
   } catch (error) {
     debug.warn("[ART Background] Could not reset clipboard watch baseline:", error);

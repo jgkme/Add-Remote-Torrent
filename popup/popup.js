@@ -2,7 +2,11 @@ import { debug } from '../debug';
 import '../js/torrent-ui.js';
 import '../js/torrent-list.js';
 import { getStoreReviewsUrl } from '../browser_compat.js';
-import { isSupportedClipboardLink, readClipboardText } from '../js/clipboardText.js';
+import {
+    isAutoAddableTorrentLink,
+    isSupportedClipboardLink,
+    readClipboardText,
+} from '../js/clipboardText.js';
 
 const { decodeDataAttr, encodeDataAttr, renderTorrentCardHtml, deleteTorrentConfirmMessage } = globalThis.TorrentUI;
 
@@ -351,11 +355,20 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (isSupportedClipboardLink(latestClipboardValue)) {
                 clipboardStatusText.textContent = `${latestClipboardValue.substring(0, 60)}${latestClipboardValue.length > 60 ? '...' : ''}`;
                 if (fromPopupOpen) {
-                    chrome.storage.local.get(['autoAddClipboardOnOpen'], ({ autoAddClipboardOnOpen }) => {
-                        if (autoAddClipboardOnOpen) {
-                            chrome.runtime.sendMessage({ action: 'addTorrentManually', url: latestClipboardValue });
+                    chrome.storage.local.get(
+                        ['autoAddClipboardOnOpen', 'linkCatchingPatterns'],
+                        ({ autoAddClipboardOnOpen, linkCatchingPatterns }) => {
+                            if (
+                                autoAddClipboardOnOpen &&
+                                isAutoAddableTorrentLink(latestClipboardValue, linkCatchingPatterns)
+                            ) {
+                                chrome.runtime.sendMessage({
+                                    action: 'addTorrentManually',
+                                    url: latestClipboardValue,
+                                });
+                            }
                         }
-                    });
+                    );
                 }
             } else {
                 clipboardStatusText.textContent = 'Clipboard has no supported torrent URL.';

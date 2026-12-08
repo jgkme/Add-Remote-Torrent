@@ -2,6 +2,8 @@ import '../css/input.css';
 import { debug } from '../debug';
 import { generateLocalId } from '../utils.js';
 import {
+    MANUAL_SITE_ACCESS_HINT,
+    hostMatchPatternFromUrl,
     requestHostPermissionForUrl,
     hostPermissionStatusLabel,
     mapServerHostPermissions,
@@ -1130,10 +1132,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (granted) {
                     displayFormStatus('Site access granted for this server.', 'success');
                 } else {
-                    displayFormStatus(
-                        'Site access was not granted. Chrome must show a permission prompt — try again and click Allow.',
-                        'error'
-                    );
+                    displayFormStatus(MANUAL_SITE_ACCESS_HINT, 'error');
                 }
                 renderServerList();
             });
@@ -1487,7 +1486,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             servers.push(serverData);
             if (servers.length === 1 && !activeServerId) activeServerId = serverData.id;
         }
-        chrome.permissions.request({ origins: [`${new URL(url).origin}/`] }, (granted) => {
+        requestHostPermissionForUrl(url).then((granted) => {
             if (granted) {
                 chrome.storage.local.set({ servers, activeServerId }, () => {
                     displayFormStatus(id ? 'Server updated successfully!' : 'Server added successfully!', 'success');
@@ -1495,7 +1494,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                     setTimeout(hideServerForm, 1000); 
                 });
             } else {
-                displayFormStatus('Host permission denied. Cannot save server that requires new permissions.', 'error');
+                displayFormStatus(
+                    `Host permission denied. Cannot save server without site access. ${MANUAL_SITE_ACCESS_HINT}`,
+                    'error'
+                );
                 if (!id) servers.pop(); 
             }
         });
@@ -2007,11 +2009,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             persistCatchFromPage();
             return;
         }
-        requestLinkCatchingHostPermission().then((granted) => {
-            if (!granted) {
+        requestLinkCatchingHostPermission().then(async (granted) => {
+            const alreadyGranted = granted || (await hasAnyLinkCatchingHostPermission());
+            if (!alreadyGranted) {
                 catchFromPageToggle.checked = false;
                 displayFormStatus(
-                    'Site access is required for on-page link catching. The setting was not enabled.',
+                    `Site access is required for on-page link catching. The setting was not enabled. ${MANUAL_SITE_ACCESS_HINT}`,
                     'error'
                 );
                 refreshLinkCatchingPermissionUi();
@@ -2028,10 +2031,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (granted) {
                 displayFormStatus('Link catching site access granted.', 'success');
             } else {
-                displayFormStatus(
-                    'Site access was not granted. Click Allow on the Chrome permission prompt.',
-                    'error'
-                );
+                displayFormStatus(MANUAL_SITE_ACCESS_HINT, 'error');
             }
             refreshLinkCatchingPermissionUi();
         });
@@ -2269,10 +2269,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                     chrome.storage.local.set(settingsToSave, () => {
                         const origins = [];
                         for (const s of newServers) {
-                            if (!s?.url) continue;
-                            try {
-                                origins.push(`${new URL(s.url).origin}/`);
-                            } catch (_) { /* skip invalid */ }
+                            const pattern = hostMatchPatternFromUrl(s?.url);
+                            if (pattern) origins.push(pattern);
                         }
                         const uniqueOrigins = [...new Set(origins)];
                         const finishImport = () => {

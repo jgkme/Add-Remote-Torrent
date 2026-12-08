@@ -36,6 +36,9 @@ export async function hasLinkCatchingHostPermission() {
   }
 }
 
+export const MANUAL_SITE_ACCESS_HINT =
+  "Site access was not granted. Click Allow on the browser permission prompt. If no prompt appeared, open your browser’s Extensions page, open Details for Add Remote Torrent, and enable Site access for this server (or On all sites).";
+
 /**
  * @param {string} url
  * @returns {string | null} Chrome origin pattern like "https://example.com/"
@@ -47,6 +50,16 @@ export function originPatternFromUrl(url) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Canonical WebExtensions match pattern for an origin ("https://example.com/*").
+ * @param {string} url
+ * @returns {string | null}
+ */
+export function hostMatchPatternFromUrl(url) {
+  const origin = originPatternFromUrl(url);
+  return origin ? `${origin}*` : null;
 }
 
 /**
@@ -137,11 +150,15 @@ export function hostPermissionStatusLabel(granted) {
  */
 export async function hasHostPermissionForUrl(url) {
   const origin = originPatternFromUrl(url);
-  if (!origin) return false;
+  const matchPattern = hostMatchPatternFromUrl(url);
+  if (!origin || !matchPattern) return false;
   if (typeof chrome === "undefined" || !chrome.permissions?.contains) {
     return false;
   }
   try {
+    if (await chrome.permissions.contains({ origins: [matchPattern] })) {
+      return true;
+    }
     return await chrome.permissions.contains({ origins: [origin] });
   } catch {
     return false;
@@ -153,16 +170,20 @@ export async function hasHostPermissionForUrl(url) {
  * @returns {Promise<boolean>}
  */
 export async function requestHostPermissionForUrl(url) {
-  const origin = originPatternFromUrl(url);
-  if (!origin) return false;
+  const matchPattern = hostMatchPatternFromUrl(url);
+  if (!matchPattern) return false;
   if (typeof chrome === "undefined" || !chrome.permissions?.request) {
-    return false;
+    return hasHostPermissionForUrl(url);
   }
   try {
-    return await chrome.permissions.request({ origins: [origin] });
+    const granted = await chrome.permissions.request({
+      origins: [matchPattern],
+    });
+    if (granted) return true;
   } catch {
-    return false;
+    /* fall through to contains() check for browsers without a request prompt */
   }
+  return hasHostPermissionForUrl(url);
 }
 
 /**
@@ -170,15 +191,17 @@ export async function requestHostPermissionForUrl(url) {
  */
 export async function requestLinkCatchingHostPermission() {
   if (typeof chrome === "undefined" || !chrome.permissions?.request) {
-    return false;
+    return hasLinkCatchingHostPermission();
   }
   try {
-    return await chrome.permissions.request({
+    const granted = await chrome.permissions.request({
       origins: LINK_CATCHING_ORIGINS,
     });
+    if (granted) return true;
   } catch {
-    return false;
+    /* fall through to contains() check */
   }
+  return hasLinkCatchingHostPermission();
 }
 
 /**
