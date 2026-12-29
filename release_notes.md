@@ -1,3 +1,12 @@
+### v0.4.67 (2026-12-30)
+
+*   **Fix (Advanced Add):** Keep percent-encoded characters in magnet and `.torrent` URLs intact, so tracker parameters and links containing `%` open and add correctly.
+*   **Fix (clipboard):** Ignore the loose built-in `.torrent` pattern even when it was migrated from older settings, and honor it when you have rewritten that entry ([#73](https://github.com/jgkme/Add-Remote-Torrent/issues/73)).
+*   **Security:** Show Advanced Add file-list errors as plain text and only accept `http(s)` and `magnet:` URLs from context-menu targets.
+*   **Docs:** Link the Firefox Add-ons listing and document clipboard matching and site-access troubleshooting in the README.
+*   **Chore:** Update build dependencies (`webpack`, `webpack-cli` 8, `@babel/core`, `postcss`, `glob`), pinned overrides, and GitHub Actions, and repair Dependabot updates for Bun.
+*   **Build:** Chrome + Firefox release artifacts.
+
 ### v0.4.66 (2026-12-08)
 
 *   **Fix / Feat:** Restrict clipboard auto-add to magnet and torrent URLs with duplicate suppression (#73), harden site-access permission requests with manual Extensions guidance (#75), and update dependencies.

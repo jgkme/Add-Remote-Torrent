@@ -5,9 +5,11 @@
 [![Chrome Web Store Users](https://img.shields.io/chrome-web-store/users/holiffefjdehbfhliggafhhlecphpdof)](https://chromewebstore.google.com/detail/add-remote-torrent/holiffefjdehbfhliggafhhlecphpdof)
 [![Chrome Web Store Rating](https://img.shields.io/chrome-web-store/rating/holiffefjdehbfhliggafhhlecphpdof)](https://chromewebstore.google.com/detail/add-remote-torrent/holiffefjdehbfhliggafhhlecphpdof)
 [![Chrome Web Store Version](https://img.shields.io/chrome-web-store/v/holiffefjdehbfhliggafhhlecphpdof)](https://chromewebstore.google.com/detail/add-remote-torrent/holiffefjdehbfhliggafhhlecphpdof)
+[![Mozilla Add-on](https://img.shields.io/amo/v/add-remote-torrent?label=firefox)](https://addons.mozilla.org/firefox/addon/add-remote-torrent/)
+[![GitHub release](https://img.shields.io/github/v/release/jgkme/Add-Remote-Torrent)](https://github.com/jgkme/Add-Remote-Torrent/releases)
 [![GitHub stars](https://img.shields.io/github/stars/jgkme/Add-Remote-Torrent)](https://github.com/jgkme/Add-Remote-Torrent)
 
-[Install](#install) · [Features](#features) · [Clients](#supported-clients) · [Link catching](#link-catching) · [Shortcuts](#keyboard-shortcuts) · [Troubleshooting](#troubleshooting--faq) · [Development](#development) · [Changelog](#changelog)
+[Install](#install) · [Features](#features) · [Clients](#supported-clients) · [Link catching](#link-catching) · [Shortcuts](#keyboard-shortcuts) · [Clipboard](#clipboard) · [Troubleshooting](#troubleshooting--faq) · [Development](#development) · [Changelog](#changelog)
 
 ---
 
@@ -15,9 +17,11 @@
 
 **[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/add-remote-torrent/holiffefjdehbfhliggafhhlecphpdof)**
 
-**Firefox:** AMO listing is in progress. Until it is live, use a temporary/sideload build — see [Firefox build notes](docs/firefox.md) (`bun run build:firefox`, then load `dist/manifest.json` via `about:debugging`).
+**[Install from Firefox Add-ons](https://addons.mozilla.org/firefox/addon/add-remote-torrent/)**
 
-1. Open the extension **Options** and add your server (client type, host, credentials).
+Store versions can lag behind the newest build. Every release also ships installable packages on [GitHub Releases](https://github.com/jgkme/Add-Remote-Torrent/releases): `add-remote-torrent-vX.Y.Z.zip` / `.crx` for Chromium and `add-remote-torrent-vX.Y.Z-firefox.zip` for Firefox (see [Firefox build notes](docs/firefox.md)).
+
+1. Open the extension **Options**, add your server (client type, host, credentials), and allow site access for it.
 2. Click a magnet or torrent link — or use the popup / context menu.
 
 Tip: if left-click still downloads a `.torrent` to disk, enable **on-page link catching** and adjust patterns under [Link catching](#link-catching).
@@ -25,7 +29,9 @@ Tip: if left-click still downloads a `.torrent` to disk, enable **on-page link c
 ## Features
 
 - **One-click add** — magnets and `.torrent` URLs go to your client's WebUI instead of the browser Downloads folder
-- **Multi-server profiles** — pick a target per link via the context menu, or route by source-site URL rules
+- **Context menu on buttons** — right-click download buttons and icons that are not regular links (needs site access for that page)
+- **Clipboard auto-add** — optionally add a magnet or torrent URL when it is copied or when the popup opens
+- **Multi-server profiles** — pick a target per link via the context menu, or route by source-site URL rules; export and import profiles and settings
 - **Optional on-page catching** — left-click matched links; custom regex for private-tracker URL shapes; site access only when enabled
 - **Advanced Add dialog** — tags, category/label, directory, paused state, file selection, and client-specific options (e.g. qBittorrent force start); remembers your last confirm choices per server
 - **Labels & directories** — per-server defaults, label→path maps, and tracker-URL rules
@@ -116,7 +122,7 @@ For private trackers that do **not** provide magnet links, you may also want to 
 
 ## Keyboard shortcuts
 
-Add Remote Torrent registers optional keyboard commands in Chrome. You can assign, change, or remove them at any time—Chrome does **not** let extensions change your shortcuts automatically when you update.
+Add Remote Torrent registers optional keyboard commands in Chrome. In Firefox, open `about:addons`, click the gear icon, and choose **Manage Extension Shortcuts**. You can assign, change, or remove them at any time—Chrome does **not** let extensions change your shortcuts automatically when you update.
 
 **Open the shortcut editor**
 
@@ -168,15 +174,21 @@ Two optional settings live under **Other Global Settings**. Both are off until y
 | **Auto-add supported clipboard link when popup opens** | When you open the extension popup, a magnet or torrent URL already on the clipboard is added. |
 | **Auto-add when a magnet or torrent URL is copied** | Adds the link to the active server as soon as it is copied on a site this extension can access. You do not need to open the popup. Turning it on asks for site access. A link that is already on the clipboard at that moment is not added; copy it again, or copy a new one. |
 
+Both settings only act on `magnet:` links, URLs ending in `.torrent`, common torrent download endpoints, and URLs matching your **Custom Link Catching Patterns**. Ordinary web pages are ignored. If a tracker URL is not picked up, add a custom pattern for it.
+
 ## Troubleshooting & FAQ
 
 **Q: Why does Chrome show a warning about "Enhanced Protection" when I install the extension?**
 A: Chrome's Enhanced Safe Browsing shows this warning for new extensions or extensions from new developers. To become "trusted," a developer must follow the Chrome Web Store Developer Program Policies for a few months. Our extension is fully compliant with these policies, including a strict privacy policy and the use of minimal permissions. Your security is a top priority.
 
+**Q: Clicking Grant access shows no permission prompt.**
+A: Some Chromium-based browsers do not show the extension permission prompt. Open the browser’s **Extensions** page, open **Details** for Add Remote Torrent, and enable **Site access** for your server (or **On all sites**). Then reload the Options page or dashboard ([#75](https://github.com/jgkme/Add-Remote-Torrent/issues/75)).
+
 **Q: I'm having trouble connecting to my client, especially with qBittorrent v4.3.0+ or ruTorrent.**
 A:
 
 - **qBittorrent:** For versions 4.3.0 and newer (especially v5.1.0+), you may need to disable "CSRF Protection" in the WebUI options under the "Web UI" tab. Our extension needs to interact with the API in a way that can be blocked by this feature. If you use **several qBittorrent server profiles**, each logs in separately (v0.4.39+). On **qBittorrent 5.2+**, you can optionally generate a **Web API key** in the same Web UI settings and enter it in the extension’s server profile when cookie-based API access still fails—it is **not** required for normal username/password login.
+- **qBittorrent 401 on Firefox:** The Firefox build rewrites the extension `Origin` header so qBittorrent’s CSRF check accepts it, and expired sessions log in again automatically. If a reverse proxy still returns 401 until you open the WebUI in a tab, check whether the proxy needs its own Basic Auth or sign-in ([#72](https://github.com/jgkme/Add-Remote-Torrent/issues/72)).
 - **qBittorrent categories:** In Options, use **Sync categories** / **Import categories** on a qBittorrent profile to pull category names and save paths from the server, or paste/import a `categories.json` export (works best on 5.2+). The extension uses the Web API (`torrents/categories`, `createCategory`)—it cannot read files directly on the server.
 - **qBittorrent authentication:** Default is **Web UI cookie login**. If that fails (CSRF, proxies), try **Web API HTTP Basic** (qBittorrent 5.2+, Web API 2.15+) with the same username/password, or paste a **Web API key** (Bearer, 5.2+). Do not enable reverse-proxy Basic Auth in the extension at the same time as Web API Basic—they use the same HTTP header. **Rotate** / **Delete API key on server** (Options, 2.14.1+) call `app/rotateAPIKey` / `app/deleteAPIKey`; save the profile after rotate.
 - **qBittorrent metadata & file lists:** Run **Test connection** to store the Web API version. Confirm-add uses `torrents/fetchMetadata` for magnets (2.11.9+, may take up to ~45s) and `parseMetadata` / browser fetch for `.torrent` URLs when the page cannot supply a file list.
@@ -231,7 +243,7 @@ We are working on a feature to make this process easier by allowing you to repor
 
 ## Development
 
-This project uses [Bun](https://bun.sh) as the package manager and runtime.
+This project uses [Bun](https://bun.sh) as the package manager and runtime. If Node.js is installed, use **22.18 or newer** (required by `webpack-cli` 8).
 
 **Cursor:** repo **rules** live in **`.cursor/rules/`**; task **skills** in **`.cursor/skills/`** only (not `.agents/skills/`). Maintainer notes are gitignored (see `agent.md` locally).
 
@@ -240,7 +252,7 @@ To get started:
 1. Install Bun: `curl -fsSL https://bun.sh/install | bash`
 2. Install dependencies: `bun install`
 3. Build for the browser you are testing:
-   - **Chrome / Chromium:** `bun run build` → load unpacked `dist/`
+   - **Chrome / Chromium:** `bun run build` → load unpacked `dist/`. Signing the `.crx` needs a `private.pem` in the project root; run `bunx webpack --mode production` to build only `dist/`.
    - **Firefox:** `bun run build:firefox` → load `dist/manifest.json` via `about:debugging` (see [docs/firefox.md](docs/firefox.md))
 4. Run tests: `bun test`
 
@@ -262,6 +274,13 @@ Installable builds are published on [GitHub Releases](https://github.com/jgkme/A
 
 ## Changelog
 
+- **v0.4.67 (2026-12-30):**
+  - **Fix (Advanced Add):** Keep percent-encoded characters in magnet and `.torrent` URLs intact, so tracker parameters and links containing `%` open and add correctly.
+  - **Fix (clipboard):** Ignore the loose built-in `.torrent` pattern even when it was migrated from older settings, and honor it when you have rewritten that entry ([#73](https://github.com/jgkme/Add-Remote-Torrent/issues/73)).
+  - **Security:** Show Advanced Add file-list errors as plain text and only accept `http(s)` and `magnet:` URLs from context-menu targets.
+  - **Docs:** Link the Firefox Add-ons listing and document clipboard matching and site-access troubleshooting in the README.
+  - **Chore:** Update build dependencies (`webpack`, `webpack-cli` 8, `@babel/core`, `postcss`, `glob`), pinned overrides, and GitHub Actions, and repair Dependabot updates for Bun.
+  - **Build:** Chrome + Firefox release artifacts.
 - **v0.4.66 (2026-12-08):**
   - **Fix / Feat:** Restrict clipboard auto-add to magnet and torrent URLs with duplicate suppression (#73), harden site-access permission requests with manual Extensions guidance (#75), and update dependencies.
   - **Build:** Chrome + Firefox release artifacts for `v0.4.66`.
