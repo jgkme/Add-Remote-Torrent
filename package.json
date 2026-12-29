@@ -19,22 +19,22 @@
   "author": "jgkme https://github.com/jgkme/Add-Remote-Torrent/",
   "license": "GPL-3.0 license",
   "devDependencies": {
-    "@babel/core": "^8.1.5",
+    "@babel/core": "^8.1.9",
     "@babel/preset-env": "^8.1.5",
     "@tailwindcss/postcss": "^4.3.5",
     "babel-loader": "^10.1.1",
     "copy-webpack-plugin": "^14.0.0",
     "crx3": "^2.0.0",
     "css-loader": "^7.1.5",
-    "glob": "^15.0.2",
+    "glob": "^15.0.19",
     "mini-css-extract-plugin": "^2.10.2",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "postcss-loader": "^8.2.2",
     "tailwindcss": "^4.3.5",
     "terser": "^5.51.4",
     "terser-webpack-plugin": "^5.6.1",
-    "webpack": "^5.113.0",
-    "webpack-cli": "^7.3.2",
+    "webpack": "^5.114.5",
+    "webpack-cli": "^8.0.0",
     "zip-a-folder": "^7.4.1"
   },
   "dependencies": {
@@ -44,17 +44,17 @@
   },
   "overrides": {
     "pbf": "3.3.0",
-    "ajv": "8.20.0",
-    "brace-expansion": "5.1.4",
-    "postcss": "8.5.34",
-    "serialize-javascript": "7.1.5",
+    "ajv": "8.21.0",
+    "brace-expansion": "5.1.6",
+    "postcss": "8.5.35",
+    "serialize-javascript": "7.1.7",
     "fast-uri": "3.1.9",
     "protocol-buffers-schema": "3.6.1",
     "picomatch": "4.0.7",
     "js-yaml": "4.3.3",
-    "browserslist": "4.29.6",
-    "caniuse-lite": "1.0.30001832",
-    "baseline-browser-mapping": "2.11.43"
+    "browserslist": "4.30.0",
+    "caniuse-lite": "1.0.30001835",
+    "baseline-browser-mapping": "2.11.46"
   },
   "patchedDependencies": {
     "crx3@2.0.0": "patches/crx3@2.0.0.patch"
