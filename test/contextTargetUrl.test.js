@@ -169,3 +169,31 @@ describe("looksLikeTorrentUrl", () => {
     expect(looksLikeTorrentUrl("https://example/details/1")).toBe(false);
   });
 });
+
+describe("unsupported URL schemes", () => {
+  for (const href of [
+    "javascript:void('/download/1')",
+    "JavaScript:void('/download/1')",
+    "data:text/html,/download/1.torrent",
+    "vbscript:msgbox('/download/1')",
+  ]) {
+    test(`rejects ${href}`, () => {
+      const anchor = createElement("a", { attrs: { href }, text: "Download" });
+      expect(resolveContextTarget(anchor, "https://tracker.example/browse")).toEqual({
+        url: "",
+        mteamId: "",
+      });
+    });
+  }
+
+  test("still accepts relative and magnet links", () => {
+    const rel = createElement("a", { attrs: { href: "/files/a.torrent" } });
+    expect(resolveContextTarget(rel, "https://tracker.example/browse").url).toBe(
+      "https://tracker.example/files/a.torrent"
+    );
+    const magnet = createElement("a", { attrs: { href: "magnet:?xt=urn:btih:abc" } });
+    expect(resolveContextTarget(magnet, "https://tracker.example/browse").url).toBe(
+      "magnet:?xt=urn:btih:abc"
+    );
+  });
+});

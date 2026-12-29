@@ -34,9 +34,18 @@ export function selectionToTorrentUrl(value) {
 function toAbsolute(href, baseUrl) {
   if (!href || typeof href !== "string") return "";
   const trimmed = href.trim();
-  if (!trimmed || trimmed.startsWith("javascript:") || trimmed === "#") return "";
+  if (!trimmed || trimmed === "#") return "";
   try {
-    return new URL(trimmed, baseUrl).href;
+    const parsed = new URL(trimmed, baseUrl);
+    // Allowlist schemes so javascript:, data:, vbscript: and the like never pass.
+    if (
+      parsed.protocol === "http:" ||
+      parsed.protocol === "https:" ||
+      parsed.protocol === "magnet:"
+    ) {
+      return parsed.href;
+    }
+    return "";
   } catch {
     return "";
   }

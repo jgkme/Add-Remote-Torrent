@@ -146,3 +146,18 @@ describe("clipboardWatchDecision", () => {
     expect(later.add).toBe(true);
   });
 });
+
+describe("legacy default pattern matching", () => {
+  const legacy = "([\\\\\\]\\\\[]|\\b|\\.)\\.torrent\\b([^\\-]|$$)";
+
+  test("ignores the loose default pattern migrated under another id", () => {
+    const patterns = [{ id: "linkPattern-abc", pattern: legacy }];
+    expect(isAutoAddableTorrentLink("https://www.google.com/search?q=ubuntu.torrent", patterns)).toBe(false);
+    expect(isAutoAddableTorrentLink("https://tracker.example/a.torrent", patterns)).toBe(true);
+  });
+
+  test("honors a default-1 entry the user rewrote", () => {
+    const patterns = [{ id: "default-1", pattern: "mytracker\\.org/get/\\d+" }];
+    expect(isAutoAddableTorrentLink("https://mytracker.org/get/12345", patterns)).toBe(true);
+  });
+});

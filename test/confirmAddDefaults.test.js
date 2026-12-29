@@ -3,6 +3,7 @@ import {
   parseLabelDirectoryMap,
   resolveConfirmAddDefaults,
   buildLastUsedServerPatch,
+  readConfirmAddParams,
 } from "../js/confirmAddDefaults.js";
 
 describe("parseLabelDirectoryMap", () => {
@@ -77,5 +78,21 @@ describe("buildLastUsedServerPatch", () => {
       lastUsedCategory: "movies",
       lastUsedDownloadDir: "/dl/movies",
     });
+  });
+});
+
+describe("readConfirmAddParams", () => {
+  for (const url of [
+    "magnet:?xt=urn:btih:abc&dn=My%20File&tr=https%3A%2F%2Ft.example%2Fa%3Fx%3D1%26y%3D2",
+    "https://tracker.example/100%.torrent?a=1&b=2",
+  ]) {
+    test(`round-trips ${url}`, () => {
+      const search = `?url=${encodeURIComponent(url)}&serverId=${encodeURIComponent("srv 1")}`;
+      expect(readConfirmAddParams(search)).toEqual({ torrentUrl: url, serverId: "srv 1" });
+    });
+  }
+
+  test("handles missing params", () => {
+    expect(readConfirmAddParams("")).toEqual({ torrentUrl: "", serverId: null });
   });
 });

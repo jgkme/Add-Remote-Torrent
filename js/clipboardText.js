@@ -16,18 +16,21 @@ const AUTO_TORRENT_URL_HINT =
 const AUTO_TORRENT_QUERY_PARAM =
   /(?:^|[?&])(?:file|filename|name|torrent|download|f)=[^&]*\.torrent(?:$|[&#])/i;
 
+// The legacy loose .torrent regex (default-1) meant for on-page <a> links.
+// Strict pathname/download-param checks handle .torrent URLs without matching
+// search URLs like https://www.google.com/search?q=ubuntu.torrent. Compared by
+// content because migrated `linkmatches` copies carry a generated id and users
+// can rewrite the default-1 entry.
+const LEGACY_DEFAULT_TORRENT_PATTERN =
+  "([\\\\\\]\\\\[]|\\b|\\.)\\.torrent\\b([^\\-]|$$)";
+
 function compileCustomTorrentPatterns(customPatterns) {
   if (!Array.isArray(customPatterns) || customPatterns.length === 0) return [];
   const regexes = [];
   for (const entry of customPatterns) {
-    // default-1 is the legacy loose .torrent regex meant for on-page <a> links;
-    // strict pathname/download-param checks above handle .torrent URLs without
-    // matching search URLs like https://www.google.com/search?q=ubuntu.torrent.
-    if (entry && typeof entry === "object" && entry.id === "default-1") {
-      continue;
-    }
     const source = typeof entry === "string" ? entry : entry?.pattern;
     if (!source || typeof source !== "string") continue;
+    if (source.trim() === LEGACY_DEFAULT_TORRENT_PATTERN) continue;
     try {
       regexes.push(new RegExp(source, "i"));
     } catch {

@@ -2,6 +2,17 @@
  * Pure helpers for Advanced Add (confirmAdd) default resolution and sticky last-used.
  */
 
+/**
+ * Read the Advanced Add query string. URLSearchParams already decodes once;
+ * decoding again would corrupt percent-encoded magnet and tracker parameters.
+ * @param {string} search
+ * @returns {{ torrentUrl: string, serverId: string | null }}
+ */
+export function readConfirmAddParams(search) {
+  const params = new URLSearchParams(search || "");
+  return { torrentUrl: params.get("url") || "", serverId: params.get("serverId") };
+}
+
 export function parseLabelDirectoryMap(rawMapping) {
   if (!rawMapping || typeof rawMapping !== "string") {
     return {};

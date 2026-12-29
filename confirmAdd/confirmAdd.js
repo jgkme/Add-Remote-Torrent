@@ -3,6 +3,7 @@ import { Buffer } from 'buffer'; // Import Buffer polyfill
 import { debug } from '../debug';
 import {
     parseLabelDirectoryMap,
+    readConfirmAddParams,
     resolveConfirmAddDefaults,
 } from '../js/confirmAddDefaults.js';
 
@@ -49,13 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let labelDirectoryMap = {};
 
     debug.log("[ART ConfirmAdd] window.location.search:", window.location.search);
-    const urlParams = new URLSearchParams(window.location.search);
-    const rawUrlParam = urlParams.get('url');
-    const rawServerIdParam = urlParams.get('serverId');
-    debug.log("[ART ConfirmAdd] Raw params - url:", rawUrlParam, "serverId:", rawServerIdParam);
-
-    torrentUrl = decodeURIComponent(rawUrlParam || '');
-    activeServerId = rawServerIdParam;
+    ({ torrentUrl, serverId: activeServerId } = readConfirmAddParams(window.location.search));
     debug.log("[ART ConfirmAdd] Decoded params - torrentUrl:", torrentUrl, "activeServerId:", activeServerId);
 
     torrentUrlDisplay.textContent = torrentUrl || 'N/A';
@@ -389,7 +384,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                         }
                     );
                 } else {
-                    fileListContainer.innerHTML = `<p class="text-xs text-red-500 dark:text-red-400">Error: Could not load torrent file details. ${error.message}</p>`;
+                    const errorPara = document.createElement('p');
+                    errorPara.className = 'text-xs text-red-500 dark:text-red-400';
+                    errorPara.textContent = `Error: Could not load torrent file details. ${error?.message || ''}`;
+                    fileListContainer.replaceChildren(errorPara);
                     fileActionsContainer.style.display = 'none';
                 }
             }
